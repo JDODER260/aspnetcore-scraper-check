@@ -25,8 +25,14 @@ internal sealed partial class ScraperCheckMiddleware(RequestDelegate next, Human
     public async Task InvokeAsync(HttpContext context)
     {
         if (IsForPrograms(context) || await check.CheckAsync(VisitOf(context)).ConfigureAwait(false) is not { } answer) await next(context).ConfigureAwait(false);
+        else if (answer.IsAsking && IsBlazorClick(context.Request)) context.Response.Headers.CacheControl = "no-store";
         else await Send(context, answer).ConfigureAwait(false);
     }
+
+    /// <summary>A click inside a Blazor site: Blazor would put the check in the open page, where its box never appears. On an empty answer
+    /// that isn't its own, it loads the whole page instead, and that gets the check.</summary>
+    private static bool IsBlazorClick(HttpRequest request) =>
+        HttpMethods.IsGet(request.Method) && request.Headers.Accept.ToString().Contains("blazor-enhanced-nav=on", StringComparison.Ordinal);
 
     /// <summary>What isn't a page, as far as ASP.NET Core can tell.</summary>
     private static bool IsForPrograms(HttpContext context)
@@ -53,6 +59,7 @@ internal sealed partial class ScraperCheckMiddleware(RequestDelegate next, Human
             Route = (context.GetEndpoint() as RouteEndpoint)?.RoutePattern.RawText,
             ReadBody = most => Body(context, most),
             Native = context,
+            WillComeAgain = IsBlazorClick(request),
             Nonce = Nonce().Match(context.Response.Headers.ContentSecurityPolicy.ToString()).Groups[1].Value,
         };
     }

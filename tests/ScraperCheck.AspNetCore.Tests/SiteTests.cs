@@ -73,6 +73,18 @@ public class SiteTests
     }
 
     [Fact]
+    public async Task A_click_inside_a_Blazor_site()
+    {
+        await using var site = await Running.Start();
+        var accept = ("Accept", "text/html; blazor-enhanced-nav=on");
+        Assert.Contains("Second page", await (await site.Get("/second", headers: accept)).Content.ReadAsStringAsync());
+        var asked = await site.Get("/second", Cloud, headers: accept);
+        Assert.Equal((HttpStatusCode.OK, "", false), (asked.StatusCode, await asked.Content.ReadAsStringAsync(), asked.Headers.Contains("blazor-enhanced-nav")));
+        Assert.Equal(403, await site.Status("/second"));
+        Assert.Equal(1, (await site.App.Services.GetRequiredService<HumanCheck>().TotalsAsync(1)).Single().Value["cloud"]);
+    }
+
+    [Fact]
     public async Task What_programs_use()
     {
         await using var site = await Running.Start(build: builder => builder.Services.AddSingleton<Microsoft.AspNetCore.Hosting.IStartupFilter, WebSocketsFirst>());

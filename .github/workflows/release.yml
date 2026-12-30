@@ -1,0 +1,30 @@
+# Publish a release on GitHub (a tag like v0.2.0), and it goes to NuGet. No password or key:
+# nuget.org trusts exactly this file in this repository.
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: {name: nuget, url: "https://www.nuget.org/packages/ScraperCheck.AspNetCore"}
+    permissions: {contents: read, id-token: write}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v5
+        with: {dotnet-version: "10.0.x"}
+      - name: The tag must be the version
+        env: {TAG: "${{ github.event.release.tag_name }}"}
+        run: grep -q "<Version>${TAG#v}</Version>" src/ScraperCheck.AspNetCore/ScraperCheck.AspNetCore.csproj || { echo "::error::the tag $TAG is not the version in ScraperCheck.AspNetCore.csproj"; exit 1; }
+      - run: dotnet pack src/ScraperCheck.AspNetCore -o out
+      - uses: NuGet/login@v1
+        id: login
+        with: {user: "${{ vars.NUGET_USER || 'JDODER260' }}"}
+      - run: dotnet nuget push out/*.nupkg --source https://api.nuget.org/v3/index.json --api-key "$KEY"
+        env: {KEY: "${{ steps.login.outputs.NUGET_API_KEY }}"}

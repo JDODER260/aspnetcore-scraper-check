@@ -1,0 +1,12 @@
+@using Microsoft.AspNetCore.Components.Routing
+
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><base href="/"><HeadOutlet /></head>
+<body>
+<Router AppAssembly="typeof(App).Assembly">
+    <Found Context="page"><RouteView RouteData="page" /></Found>
+</Router>
+<script src="_framework/blazor.web.js"></script>
+</body>
+</html>

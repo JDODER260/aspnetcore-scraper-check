@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <AnalysisLevel>latest</AnalysisLevel>
+
+    <PackageId>ScraperCheck.AspNetCore</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>JDODER260</Authors>
+    <Description>An "Are you human?" page for the visitors of your ASP.NET Core or Blazor site who look like scrapers and AI crawlers, and only for them.</Description>
+    <PackageTags>aspnetcore;blazor;scraper;bot;bot-detection;ai-crawler;gptbot;turnstile;hcaptcha;recaptcha;captcha;middleware</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/JDODER260/aspnetcore-scraper-check</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/JDODER260/aspnetcore-scraper-check</RepositoryUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageReleaseNotes>https://github.com/JDODER260/aspnetcore-scraper-check/blob/main/CHANGELOG.md</PackageReleaseNotes>
+    <Copyright>Copyright (c) 2026 JDODER260</Copyright>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <DebugType>embedded</DebugType>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+    <!-- The rules, from the folder beside this one if it is there, so both can be changed at once. -->
+    <Core>$(MSBuildThisFileDirectory)../../../scraper-check-dotnet/src/ScraperCheck/ScraperCheck.csproj</Core>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="$(Core)" Condition="Exists('$(Core)')" />
+    <PackageReference Include="ScraperCheck" Version="0.1.0" Condition="!Exists('$(Core)')" />
+    <None Include="../../README.md;../../DISCLAIMER.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

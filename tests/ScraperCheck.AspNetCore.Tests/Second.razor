@@ -1,0 +1,5 @@
+@page "/second"
+@rendermode Microsoft.AspNetCore.Components.Web.RenderMode.InteractiveServer
+<h1>Second page</h1>
+<button @onclick="() => n++">Pressed @n times</button>
+@code { private int n; }
